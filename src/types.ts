@@ -10,6 +10,7 @@ export interface BaseSummary {
   bakeTemp?: number | null;
   temp_unit?: string | null;
   description?: string | null;
+  user?: User | null;
 }
 
 export interface BaseSection {
@@ -130,14 +131,14 @@ export interface NewRecipeDTO {
   recipeTags: RecipeTags;
 }
 
-export interface FullRecipeDTO {
-  userId: number;
+export interface FullRecipeDTO {  
   recipeId: number;
   recipeSummary: BaseSummary & { id?: number };
   recipeSections?: BaseSection[];
   recipeTags: RecipeTags & { recipeId?: number };
   ingredients: BaseIngredient[];
   instructions: BaseInstruction[];
+  user: null | User;
 }
 
 export interface DraftRecipeDTO {
