@@ -5,9 +5,12 @@ import Typography from "@mui/material/Typography";
 import { useFieldArray, useWatch } from "react-hook-form";
 import type { InstructionEntry } from "../../types";
 import InstructionInputRow from "./InstructionInputRow";
+import Sortable from "../Layouts/SortElement";
+import { DragDropProvider } from "@dnd-kit/react";
+import { isSortable } from "@dnd-kit/react/sortable";
 
 export default function InstructionsInputList() {
-  const { fields, append, remove, update } = useFieldArray({
+  const { fields, append, remove, update, move } = useFieldArray({
     name: "instructions",
     rules: {
       validate: (value) =>
@@ -20,9 +23,13 @@ export default function InstructionsInputList() {
 
   const handleRowChange = (
     index: number,
-    updated: Partial<InstructionEntry>
+    updated: Partial<InstructionEntry>,
   ) => {
     update(index, { ...fields[index], ...updated });
+  };
+
+  const handleReorder = (fromIndex: number, toIndex: number) => {
+    move(fromIndex, toIndex);
   };
 
   return (
@@ -41,14 +48,24 @@ export default function InstructionsInputList() {
           )}
         </Typography>
 
-        {fields.map((entry, idx) => (
-          <InstructionInputRow
-            key={entry.id}
-            index={idx}
-            onChange={handleRowChange}
-            onDelete={() => remove(idx)}
-          />
-        ))}
+        <DragDropProvider
+          onDragEnd={(event) => {
+            const { source } = event.operation;
+            if (isSortable(source)) {
+              handleReorder(source.initialIndex, source.index);
+            }
+          }}
+        >
+          {fields.map((entry, idx) => (
+            <Sortable key={entry.id} id={entry.id} index={idx}>
+              <InstructionInputRow
+                index={idx}
+                onChange={handleRowChange}
+                onDelete={() => remove(idx)}
+              />
+            </Sortable>
+          ))}
+        </DragDropProvider>
 
         <Button
           variant="outlined"

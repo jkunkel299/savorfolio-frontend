@@ -1,11 +1,19 @@
+import EditIcon from "@mui/icons-material/Edit";
 import Grid from "@mui/material/Grid";
+import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import type { FullRecipeDTO } from "../../types";
+import { useAppSelector } from "../../react-redux/hooks";
 
 export default function RecipeSummaryView({
   recipeSummary,
-}: Partial<FullRecipeDTO>) {
+  recipeOwner,
+}: {
+  recipeSummary?: FullRecipeDTO["recipeSummary"];
+  recipeOwner?: FullRecipeDTO["user"];
+}) {
+  const user = useAppSelector((state) => state.auth.user);
   return (
     <Grid
       container
@@ -16,11 +24,20 @@ export default function RecipeSummaryView({
       }}
     >
       {/* recipe title */}
-      <Grid size={12}>
+      <Grid size={10}>
         <Typography variant="h3" key={recipeSummary?.id}>
           {recipeSummary?.name}
         </Typography>
       </Grid>
+      {user?.id != null &&
+        recipeOwner?.id != null &&
+        String(recipeOwner.id) === String(user.id) && (
+          <Grid size={1}>
+            <IconButton aria-label="edit">
+              <EditIcon />
+            </IconButton>
+          </Grid>
+        )}
 
       <Grid size={1} />
       {/* recipe description */}

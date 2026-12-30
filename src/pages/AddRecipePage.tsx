@@ -2,6 +2,9 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
+import Stepper from "@mui/material/Stepper";
+import Step from "@mui/material/Step";
+import StepLabel from "@mui/material/StepLabel";
 import Typography from "@mui/material/Typography";
 
 import { useForm, FormProvider, type FieldPath } from "react-hook-form";
@@ -25,6 +28,7 @@ import Loading from "../components/Loading";
 import useDocumentTitle from "../hooks/useDocumentTitle";
 
 interface Step {
+  label: string;
   component: React.ReactNode;
   fields: FieldPath<NewRecipeDTO>[];
 }
@@ -75,6 +79,7 @@ export default function AddRecipePage() {
   // set steps components and validated fields for the add recipe form
   const steps: Step[] = [
     {
+      label: "Recipe Summary",
       component: (
         <RecipeSummaryForm
           hasSections={showSectionsPage}
@@ -84,18 +89,21 @@ export default function AddRecipePage() {
       fields: ["recipeSummary.name"] satisfies FieldPath<NewRecipeDTO>[],
     },
     {
+      label: "Tags",
       component: <TagsForm />,
       fields: ["recipeTags.recipe_type"] satisfies FieldPath<NewRecipeDTO>[],
     },
     ...(showSectionsPage
       ? [
           {
+            label: "Sections",
             component: <RecipeSectionsForm />,
             fields: ["recipeSections"] satisfies FieldPath<NewRecipeDTO>[],
           },
         ]
       : []),
     {
+      label: "Ingredients",
       component: ingredientPrefill ? (
         <IngredientsWPanel rawIngredients={ingredientPrefill} />
       ) : (
@@ -104,10 +112,12 @@ export default function AddRecipePage() {
       fields: ["ingredients"] satisfies FieldPath<NewRecipeDTO>[],
     },
     {
+      label: "Instructions",
       component: <InstructionsList />,
       fields: ["instructions"] satisfies FieldPath<NewRecipeDTO>[],
     },
     {
+      label: "Review",
       component: loading ? <Loading /> : <ReviewForm />,
       fields: [] satisfies FieldPath<NewRecipeDTO>[],
     },
@@ -179,6 +189,19 @@ export default function AddRecipePage() {
     navigate("/add-input");
   };
 
+  const handleStepClick = async (targetStep: number) => {
+    // Allow jumping backward freely
+    if (targetStep < currentStep) {
+      setCurrentStep(targetStep);
+      return;
+    }
+    // Validate current step before jumping forward
+    const isValid = await handlePageValid();
+    if (isValid) {
+      setCurrentStep(targetStep);
+    }
+  };
+
   // handle page validation
   const handlePageValid = async () => {
     let fieldsToValidate: FieldPath<NewRecipeDTO>[] = [];
@@ -216,7 +239,22 @@ export default function AddRecipePage() {
             }}
           >
             <Box>
+              {/* Navigation Panel (Top Stepper) */}
+              <Stepper activeStep={currentStep} alternativeLabel sx={{ mb: 4 }}>
+                {steps.map((step, index) => (
+                  <Step key={step.label} completed={index < currentStep}>
+                    <StepLabel 
+                      onClick={() => handleStepClick(index)} 
+                      sx={{ cursor: 'pointer' }}
+                    >
+                      {step.label}
+                    </StepLabel>
+                  </Step>
+                ))}
+              </Stepper>
+
               {renderCurrentPage()}
+
               <Stack spacing={4} direction="row" sx={{ paddingTop: 2 }}>
                 <Button
                   id="cancel-button"

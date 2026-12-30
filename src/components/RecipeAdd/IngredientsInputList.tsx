@@ -6,6 +6,8 @@ import { useFieldArray } from "react-hook-form";
 import type { IngredientEntry } from "../../types";
 import IngredientInputRow from "./IngredientInputRow";
 import { Divider } from "@mui/material";
+import { DragDropProvider } from "@dnd-kit/react";
+import Sortable from "../Layouts/SortElement";
 
 export default function IngredientsInputList() {
   const { fields, append, remove, update } = useFieldArray({
@@ -18,7 +20,7 @@ export default function IngredientsInputList() {
 
   const handleRowChange = (
     index: number,
-    updated: Partial<IngredientEntry>
+    updated: Partial<IngredientEntry>,
   ) => {
     update(index, { ...fields[index], ...updated });
   };
@@ -34,17 +36,20 @@ export default function IngredientsInputList() {
         descriptors or qualifiers (e.g., chopped finely, shredded, diced, etc.)
       </Typography>
       <Stack spacing={2}>
-        {fields.map((entry, idx) => (
-          <>
-            <IngredientInputRow
-              key={entry.id}
-              index={idx}
-              onChange={handleRowChange}
-              onDelete={() => remove(idx)}
-            />
-            <Divider />
-          </>
-        ))}
+        <DragDropProvider
+        // onDragEnd={handleRowChange}
+        >
+          {fields.map((entry, idx) => (
+            <Sortable key={entry.id} id={entry.id} index={idx}>
+              <IngredientInputRow
+                index={idx}
+                onChange={handleRowChange}
+                onDelete={() => remove(idx)}
+              />
+              <Divider />
+            </Sortable>
+          ))}
+        </DragDropProvider>
 
         <Button
           variant="outlined"
